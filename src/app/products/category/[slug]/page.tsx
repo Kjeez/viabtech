@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import CategoryContent from './CategoryContent';
@@ -55,6 +56,24 @@ export default async function CategoryPage(props: { params: Promise<{ slug: stri
     <>
       <JsonLd data={ld} />
       <CategoryContent slug={slug} />
+      {/* Plain links to every product in the category, in the server HTML, so search engines can
+          reach all of them (the grid above loads 24 at a time as you scroll). */}
+      {products.length > 24 && (
+        <section className="bg-white border-t border-gray-100" aria-labelledby="all-models">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
+            <h2 id="all-models" className="text-lg font-bold text-text-primary mb-4">
+              All {products.length} {cat.plural.toLowerCase()} ({'A–Z'})
+            </h2>
+            <ul className="columns-1 sm:columns-2 lg:columns-3 gap-6 text-sm">
+              {[...products].sort((a, b) => a.name.localeCompare(b.name)).map((p) => (
+                <li key={p.id} className="break-inside-avoid py-1">
+                  <Link href={`/products/${p.id}`} className="text-text-secondary hover:text-primary">{p.name}</Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
     </>
   );
 }
