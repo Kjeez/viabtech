@@ -1,6 +1,15 @@
 import type { NextConfig } from "next";
+import productRedirects from "./src/data/product-redirects.json";
 
 const nextConfig: NextConfig = {
+  // Duplicate product pages merged on 15 Nov 2026: old URL -> the page we kept (301).
+  async redirects() {
+    return Object.entries(productRedirects as Record<string, string>).map(([from, to]) => ({
+      source: `/products/${from}`,
+      destination: `/products/${to}`,
+      permanent: true,
+    }));
+  },
   experimental: {
     scrollRestoration: true,
   },

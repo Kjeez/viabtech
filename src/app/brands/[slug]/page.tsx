@@ -5,6 +5,7 @@ import productsData from '@/data/products.json';
 import BrandContent from './BrandContent';
 import JsonLd from '@/components/JsonLd';
 import { breadcrumbSchema, collectionSchema } from '@/lib/schema';
+import Link from 'next/link';
 
 const SITE_URL = 'https://www.viabtech.com';
 
@@ -45,6 +46,7 @@ export default async function BrandSlugPage(props: { params: Promise<{ slug: str
   if (!brandData) notFound();
 
   const products = productsData.filter((p) => p.brand === brandData.name);
+  const mainProducts = products.filter((p) => !p.isConsumable);
   const ld = [
     collectionSchema({
       path: `/brands/${brandData.slug}`,
@@ -62,6 +64,27 @@ export default async function BrandSlugPage(props: { params: Promise<{ slug: str
     <>
       <JsonLd data={ld} />
       <BrandContent brandData={brandData} />
+      {/* Plain links to every model in the server HTML, so search engines can reach all of them
+          (the grid above loads 24 at a time as you scroll). */}
+      <section className="bg-white border-t border-gray-100" aria-labelledby="all-brand-models">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
+          <h2 id="all-brand-models" className="text-lg font-bold text-text-primary mb-2">
+            All {mainProducts.length} {brandData.name} models at Viabtech ({'A–Z'})
+          </h2>
+          <p className="text-sm text-text-secondary mb-4 max-w-3xl">
+            {AUTHORIZED_BRANDS.includes(brandData.slug)
+              ? `Viabtech is the authorized ${brandData.name} dealer and service center in Dar es Salaam, on Bibi Titi Mohamed Road. Every ${brandData.name} product comes with genuine warranty, and our technicians repair and maintain ${brandData.name} equipment. Message us on WhatsApp for today's price and stock.`
+              : `Viabtech sells genuine ${brandData.name} products from our showrooms on Bibi Titi Mohamed Road, Dar es Salaam, with delivery across Tanzania. Message us on WhatsApp for today's price and stock.`}
+          </p>
+          <ul className="columns-1 sm:columns-2 lg:columns-3 gap-6 text-sm">
+            {[...mainProducts].sort((a, b) => a.name.localeCompare(b.name)).map((p) => (
+              <li key={p.id} className="break-inside-avoid py-1">
+                <Link href={`/products/${p.id}`} className="text-text-secondary hover:text-primary">{p.name}</Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
     </>
   );
 }

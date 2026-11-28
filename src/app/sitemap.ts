@@ -46,7 +46,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.5,
   }));
 
-  const productPages: MetadataRoute.Sitemap = productsData.map((product) => ({
+  // Spare parts, maintenance boxes and similar consumables (except ink, which people search for by
+  // cartridge number) are left out so Google spends its crawl time on the pages that sell.
+  const sitemapProducts = productsData.filter(
+    (product) => !(product.isConsumable && product.category !== 'Ink Cartridges')
+  );
+  const productPages: MetadataRoute.Sitemap = sitemapProducts.map((product) => ({
     url: `${BASE_URL}/products/${product.id}`,
     changeFrequency: 'monthly',
     priority: 0.6,
